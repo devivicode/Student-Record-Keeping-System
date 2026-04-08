@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance - StudentHub{% endblock %}
+{% block page_title %}Attendance Tracking{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <!-- Stats Row -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card bg-emerald-light border-0">
+                <div class="card-body text-center py-4">
+                    <div class="metric-icon bg-emerald mx-auto mb-2"><i class="fas fa-check"></i></div>
+                    <span class="card-value text-success" id="presentCount">0</span>
+                    <span class="card-label">Present</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-red-light border-0">
+                <div class="card-body text-center py-4">
+                    <div class="metric-icon bg-light text-danger mx-auto mb-2"><i class="fas fa-times"></i></div>
+                    <span class="card-value text-danger" id="absentCount">0</span>
+                    <span class="card-label">Absent</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-amber-light border-0">
+                <div class="card-body text-center py-4">
+                    <div class="metric-icon bg-light text-warning mx-auto mb-2"><i class="fas fa-clock"></i></div>
+                    <span class="card-value text-warning" id="excusedCount">0</span>
+                    <span class="card-label">Excused</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0">
+                <div class="card-body text-center py-4">
+                    <div class="metric-icon bg-purple mx-auto mb-2"><i class="fas fa-percentage"></i></div>
+                    <span class="card-value" id="attendanceRate">0%</span>
+                    <span class="card-label">Daily Average</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter & Table Card -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <input type="date" class="form-control" id="attendanceDate" style="max-width: 200px;">
+                <select class="form-select" id="statusFilter" onchange="filterAttendance()" style="max-width: 150px;">
+                    <option value="">All Status</option>
+                    <option value="Present">Present</option>
+                    <option value="Absent">Absent</option>
+                    <option value="Excused">Excused</option>
+                </select>
+                <button class="btn btn-secondary" onclick="loadAttendanceData()">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-outline-success btn-sm" onclick="markAllPresent()">
+                    <i class="fas fa-check-double me-1"></i> All Present
+                </button>
+                <button class="btn btn-primary" onclick="markBulkAttendance(this)">
+                    <i class="fas fa-save me-1"></i> Bulk Mark
+                </button>
+            </div>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4"><input type="checkbox" class="form-check-input" id="selectAllCheckbox" onchange="selectAllStudents()"></th>
+                        <th>Student ID</th>
+                        <th>Full Name</th>
+                        <th>Status</th>
+                        <th class="text-end pe-4">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="attendanceTableBody">
+                    <tr>
+                        <td colspan="5" class="text-center py-5">
+                            <div class="spinner-border text-primary" role="status"></div>
+                            <p class="mt-2 text-muted">Fetching today's logs...</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="card-footer bg-transparent py-3">
+            <nav id="attendancePaginationContainer" class="d-flex justify-content-center"></nav>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-emerald-light { background: #F0FDF4; }
+    .bg-red-light { background: #FEF2F2; }
+    .bg-amber-light { background: #FFFBEB; }
+</style>
+
+<!-- Bulk Attendance Modal -->
+<div class="modal fade glass" id="markBulkAttendanceModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow-lg border-0" style="border-radius: 20px;">
+            <div class="modal-header border-0 pb-0">
+                <h4 class="modal-title fw-bold">Bulk Mark Attendance</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p>Selected Students: <strong id="selectedCount">0</strong></p>
+                <div class="mb-3">
+                    <label class="form-label">Status</label>
+                    <select class="form-select" id="bulkStatus">
+                        <option value="Present">Present</option>
+                        <option value="Absent">Absent</option>
+                        <option value="Excused">Excused</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Date</label>
+                    <input type="date" class="form-control" id="bulkDate">
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary px-4" onclick="submitBulkAttendance(this)">Mark Attendance</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Individual Attendance Modal -->
+<div class="modal fade glass" id="editAttendanceModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow-lg border-0" style="border-radius: 20px;">
+            <div class="modal-header border-0 pb-0">
+                <h4 class="modal-title fw-bold">Update Attendance</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p>Student: <strong id="editStudentName"></strong></p>
+                <div class="mb-3">
+                    <label class="form-label">Status</label>
+                    <select class="form-select" id="editAttendanceStatus">
+                        <option value="Present">Present</option>
+                        <option value="Absent">Absent</option>
+                        <option value="Excused">Excused</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Date</label>
+                    <input type="date" class="form-control" id="editAttendanceDate">
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary px-4" id="submitEditAttendanceBtn" onclick="submitEditAttendance()">Update</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/attendance.js') }}"></script>
+{% endblock %}

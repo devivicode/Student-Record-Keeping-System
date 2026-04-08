@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block title %}Students Management - StudentHub{% endblock %}
+{% block page_title %}Student Directory{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <!-- Action Bar -->
+    <div class="card mb-4 border-0 shadow-sm">
+        <div class="card-body p-3">
+            <div class="row align-items-center">
+                <div class="col-md-6 mb-2 mb-md-0">
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0"><i class="fas fa-search text-muted"></i></span>
+                        <input type="text" class="form-control border-start-0 ps-0" id="searchInput" placeholder="Search students by name, email or ID...">
+                    </div>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <button class="btn btn-secondary me-2" onclick="resetFilters()">
+                        <i class="fas fa-sync-alt me-1"></i> Reset
+                    </button>
+                    <button class="btn btn-primary" onclick="openAddStudentModal()">
+                        <i class="fas fa-plus-circle me-1"></i> Enroll Student
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Table -->
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">ID</th>
+                        <th style="cursor: pointer;" onclick="sortTable('name')">Student <i class="fas fa-sort ms-1 opacity-50"></i></th>
+                        <th>Contact</th>
+                        <th style="cursor: pointer;" onclick="sortTable('dob')">Birth Date <i class="fas fa-sort ms-1 opacity-50"></i></th>
+                        <th style="cursor: pointer;" onclick="sortTable('enrollment')">Enrolled <i class="fas fa-sort ms-1 opacity-50"></i></th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="studentsTableBody">
+                    <tr>
+                        <td colspan="6" class="text-center py-5">
+                            <div class="spinner-border text-primary" role="status"></div>
+                            <p class="mt-2 text-muted">Retrieving student records...</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Footer / Pagination -->
+        <div class="card-footer bg-transparent border-0 py-3">
+            <nav id="paginationContainer" class="d-flex justify-content-center"></nav>
+        </div>
+    </div>
+</div>
+
+<!-- Enrollment Modal -->
+<div class="modal fade glass" id="addStudentModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow-lg border-0" style="border-radius: 20px;">
+            <div class="modal-header border-0 pb-0">
+                <h4 class="modal-title fw-bold">Enroll New Student</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="addStudentForm">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">First Name</label>
+                            <input type="text" class="form-control" id="firstName" placeholder="John" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Last Name</label>
+                            <input type="text" class="form-control" id="lastName" placeholder="Doe" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Contact Email</label>
+                            <input type="email" class="form-control" id="contactEmail" placeholder="student@university.com" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Birth Date</label>
+                            <input type="date" class="form-control" id="dateOfBirth" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Enrollment Date</label>
+                            <input type="date" class="form-control" id="enrollmentDate" required>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary px-4" onclick="submitAddStudent(this)">Confirm Enrollment</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal fade glass" id="editStudentModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow-lg border-0" style="border-radius: 20px;">
+            <div class="modal-header border-0 pb-0">
+                <h4 class="modal-title fw-bold text-primary">Edit Profile</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="editStudentForm">
+                    <input type="hidden" id="editStudentId">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">First Name</label>
+                            <input type="text" class="form-control" id="editFirstName" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Last Name</label>
+                            <input type="text" class="form-control" id="editLastName" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" id="editContactEmail" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Birth Date</label>
+                            <input type="date" class="form-control" id="editDateOfBirth" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Enrollment Date</label>
+                            <input type="date" class="form-control" id="editEnrollmentDate" required>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Discard</button>
+                <button type="button" class="btn btn-primary px-4" onclick="submitEditStudent(this)">Save Changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- View Student Modal -->
+<div class="modal fade glass" id="viewStudentModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow-lg border-0" style="border-radius: 20px;">
+            <div class="modal-header bg-primary text-white" style="border-radius: 20px 20px 0 0;">
+                <h5 class="modal-title fw-bold"><i class="fas fa-user-graduate me-2"></i>Student Details</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="text-center mb-4">
+                    <div class="avatar-circle-lg bg-light text-primary mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 80px; height: 80px; font-size: 2rem; font-weight: bold; border-radius: 50%; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <h3 id="viewName" class="fw-bold mb-0">---</h3>
+                    <p class="text-muted">ID: #<span id="viewStudentId">---</span></p>
+                </div>
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item bg-transparent d-flex justify-content-between px-0">
+                        <span class="text-muted">Email Address</span>
+                        <span id="viewEmail" class="fw-bold">---</span>
+                    </div>
+                    <div class="list-group-item bg-transparent d-flex justify-content-between px-0">
+                        <span class="text-muted">Date of Birth</span>
+                        <span id="viewDOB" class="fw-bold">---</span>
+                    </div>
+                    <div class="list-group-item bg-transparent d-flex justify-content-between px-0">
+                        <span class="text-muted">Enrollment Date</span>
+                        <span id="viewEnrollment" class="fw-bold">---</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-secondary w-100" data-bs-dismiss="modal">Close Profile</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/students.js') }}"></script>
+{% endblock %}

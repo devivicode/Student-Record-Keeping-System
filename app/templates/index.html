@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - StudentHub{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <!-- Key Metrics Row -->
+    <div class="row g-4 mb-4">
+        <!-- Total Students -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card">
+                <div class="metric-card">
+                    <div class="metric-icon bg-purple">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <span class="card-value" id="totalStudents">0</span>
+                    <span class="card-label">Total Students</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Present Today -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card">
+                <div class="metric-card">
+                    <div class="metric-icon bg-emerald">
+                        <i class="fas fa-check-double"></i>
+                    </div>
+                    <span class="card-value" id="presentToday">0</span>
+                    <span class="card-label">Present Today</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Average Marks -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card">
+                <div class="metric-card">
+                    <div class="metric-icon bg-pink">
+                        <i class="fas fa-award"></i>
+                    </div>
+                    <span class="card-value" id="averageMarks">0%</span>
+                    <span class="card-label">Average Accuracy</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Absent Today -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card">
+                <div class="metric-card">
+                    <div class="metric-icon bg-light text-danger">
+                        <i class="fas fa-user-times"></i>
+                    </div>
+                    <span class="card-value" id="absentToday">0</span>
+                    <span class="card-label">Absent Today</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row g-4 mb-4">
+        <!-- Attendance Trends -->
+        <div class="col-lg-8">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Attendance Analytics</h5>
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            Last 7 Days
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <canvas id="attendanceChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="col-lg-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">Fast Actions</h5>
+                </div>
+                <div class="card-body d-grid gap-3">
+                    <button class="btn btn-primary btn-lg" onclick="openAddStudentModal()">
+                        <i class="fas fa-plus-circle me-2"></i> Enroll Student
+                    </button>
+                    <button class="btn btn-secondary" onclick="window.location.href='/attendance'">
+                        <i class="fas fa-clipboard-list me-2"></i> Mark Attendance
+                    </button>
+                    <button class="btn btn-secondary" onclick="window.location.href='/marks'">
+                        <i class="fas fa-graduation-cap me-2"></i> Record Marks
+                    </button>
+                    <hr>
+                    <button class="btn btn-outline-info btn-sm" onclick="exportData()">
+                        <i class="fas fa-file-export me-2"></i> Export Data (CSV)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Student Modal -->
+<div class="modal fade glass" id="addStudentModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow-lg border-0" style="border-radius: 20px;">
+            <div class="modal-header border-0 pb-0">
+                <h4 class="modal-title fw-bold">Enroll New Student</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="addStudentForm">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">First Name</label>
+                            <input type="text" class="form-control" id="firstName" placeholder="e.g. John" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Last Name</label>
+                            <input type="text" class="form-control" id="lastName" placeholder="e.g. Doe" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Contact Email</label>
+                            <input type="email" class="form-control" id="contactEmail" placeholder="john.doe@university.edu" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Date of Birth</label>
+                            <input type="date" class="form-control" id="dateOfBirth" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Enrollment Date</label>
+                            <input type="date" class="form-control" id="enrollmentDate" required>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary px-4" onclick="submitAddStudent(this)">Complete Enrollment</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+<script>
+    $(document).ready(function() {
+        // Initialize dashboard charts or data
+        // For demonstration, these usually come from dashboard.js
+    });
+</script>
+{% endblock %}
