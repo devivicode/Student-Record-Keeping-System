@@ -1,23 +1,49 @@
-# Database Entity-Relationship (ER) Documentation
+# CollegeHub: Database Entity-Relationship Documentation
 
-This document explains the database structure for the Student Record Keeping System. The system uses a Relational Database (SQLite) managed via SQLAlchemy ORM.
+This system manages a multi-role college environment with Students, Professors, and Administrative staff.
 
 ## Entity Relationship Diagram
 
 ```mermaid
 erDiagram
-    STUDENT ||--o{ ATTENDANCE : "has history of"
+    USER ||--o| STUDENT : "relates to (if role=student)"
+    USER ||--o| TEACHER : "relates to (if role=teacher)"
+    DEPARTMENT ||--o{ STUDENT : "enrolled in"
+    DEPARTMENT ||--o{ SUBJECT : "offers"
+    SUBJECT ||--o{ ACADEMIC_RECORD : "graded for"
+    STUDENT ||--o{ ATTENDANCE : "marked for"
     STUDENT ||--o{ ACADEMIC_RECORD : "earns"
+
+    USER {
+        int id PK
+        string username
+        string password_hash
+        string role "admin, teacher, student"
+        int reference_id "Links to StudentID/TeacherID"
+    }
+
+    DEPARTMENT {
+        int id PK
+        string name
+        string code "CSE, ECE, ME"
+    }
+
+    SUBJECT {
+        int id PK
+        string name
+        string code
+        int credits
+        int department_id FK
+    }
 
     STUDENT {
         int student_id PK
         string first_name
         string last_name
-        date date_of_birth
+        int department_id FK
+        int current_semester
         string contact_email
-        date enrollment_date
-        datetime created_at
-        datetime updated_at
+        datetime enrollment_date
     }
 
     ATTENDANCE {
@@ -25,9 +51,6 @@ erDiagram
         int student_id FK
         date date
         string status "Present, Absent, Excused"
-        string remarks
-        datetime created_at
-        datetime updated_at
     }
 
     ACADEMIC_RECORD {
@@ -36,33 +59,22 @@ erDiagram
         string subject_name
         float marks_obtained
         float total_marks
-        string exam_term "Final, Midterm, Term 1, etc."
-        datetime created_at
-        datetime updated_at
+        string exam_term
     }
 ```
 
 ## Schema Details
 
-### 1. Student Table
-The central entity representing an individual student.
-- **student_id**: Unique identifier (Primary Key).
-- **contact_email**: Unique email address for notifications and identification.
-- **enrollment_date**: The date the student officially joined.
+### 1. Authentication Layer (Users)
+- **Role-Based Access Control (RBAC)**: Determines if the user sees the Admin Dashboard, Teacher Portal, or Student View.
+- **reference_id**: Connects the generic User account to their specific Student or Teacher profile.
 
-### 2. Attendance Table
-Tracks daily presence for each student.
-- **Foreign Key**: `student_id` links to the Student table.
-- **Status**: Categorical field (Present, Absent, Excused).
-- **Cascade**: If a student is deleted, all their attendance records are automatically removed.
+### 2. Academic Structure (Departments & Subjects)
+- **Department**: Groups students and subjects (e.g., Computer Science).
+- **Subject**: Represents a specific course (e.g., CS401) with defined credit weights.
 
-### 3. Academic Records Table
-Stores marks and grades for various subjects and terms.
-- **Foreign Key**: `student_id` links to the Student table.
-- **Calculation**: Percentage and Grades are calculated using the ratio of `marks_obtained` and `total_marks`.
-- **Cascade**: If a student is deleted, all their academic history is removed.
+### 3. Student Entity (Updated)
+- Now includes **department_id** and **current_semester** for better college-wide organization.
 
-## Integrity Constraints
-- **Uniqueness**: Student emails must be unique in the system.
-- **Referential Integrity**: Attendance and Marks cannot exist without a valid Student.
-- **Timestamps**: Every record tracks `created_at` and `updated_at` for auditing purposes.
+### 4. Tracking (Attendance & Marks)
+- Attendance and Marks remain linked to students, but are filtered by role (e.g., Teachers only see their classes).

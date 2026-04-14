@@ -28,31 +28,51 @@
         <!-- Sidebar Navigation -->
         <nav class="glass-sidebar" id="sidebar">
             <div class="sidebar-header">
-                <i class="fas fa-graduation-cap brand-icon"></i>
-                <span class="brand-text">StudentHub</span>
+                <i class="fas fa-university brand-icon"></i>
+                <span class="brand-text">CollegeHub</span>
             </div>
             
             <ul class="nav flex-column sidebar-nav">
+                {% if current_user.is_authenticated %}
                 <li class="nav-item">
-                    <a class="nav-link {% if request.endpoint == 'main.index' %}active{% endif %}" href="/">
-                        <i class="fas fa-chart-line"></i> <span>Dashboard</span>
+                    <a class="nav-link {{ 'active' if request.endpoint == 'main.index' }}" href="{{ url_for('main.index') }}">
+                        <i class="fas fa-th-large"></i> <span>Dashboard</span>
                     </a>
                 </li>
+                
+                {% if current_user.role == 'admin' %}
                 <li class="nav-item">
-                    <a class="nav-link {% if request.endpoint == 'main.students_page' %}active{% endif %}" href="/students">
-                        <i class="fas fa-user-graduate"></i> <span>Students</span>
+                    <a class="nav-link {{ 'active' if request.endpoint == 'main.students_page' }}" href="{{ url_for('main.students_page') }}">
+                        <i class="fas fa-user-graduate"></i> <span>All Students</span>
                     </a>
                 </li>
+                {% endif %}
+
+                {% if current_user.role in ['admin', 'teacher'] %}
                 <li class="nav-item">
-                    <a class="nav-link {% if request.endpoint == 'main.attendance_page' %}active{% endif %}" href="/attendance">
+                    <a class="nav-link {{ 'active' if request.endpoint == 'main.attendance_page' }}" href="{{ url_for('main.attendance_page') }}">
                         <i class="fas fa-calendar-check"></i> <span>Attendance</span>
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link {% if request.endpoint == 'main.marks_page' %}active{% endif %}" href="/marks">
-                        <i class="fas fa-file-invoice"></i> <span>Academic Performance</span>
+                    <a class="nav-link {{ 'active' if request.endpoint == 'main.marks_page' }}" href="{{ url_for('main.marks_page') }}">
+                        <i class="fas fa-file-invoice"></i> <span>Marks Entry</span>
                     </a>
                 </li>
+                {% endif %}
+                
+                <li class="nav-item mt-auto">
+                    <a class="nav-link text-danger" href="{{ url_for('main.logout') }}">
+                        <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+                    </a>
+                </li>
+                {% else %}
+                <li class="nav-item">
+                    <a class="nav-link active" href="{{ url_for('main.login') }}">
+                        <i class="fas fa-sign-in-alt"></i> <span>Sign In</span>
+                    </a>
+                </li>
+                {% endif %}
             </ul>
         </nav>
 
@@ -64,10 +84,17 @@
                     <h2 class="page-title">{% block page_title %}Dashboard{% endblock %}</h2>
                 </div>
                 <div class="nav-right">
+                    {% if current_user.is_authenticated %}
                     <div class="user-profile">
-                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin" alt="User Avatar" class="avatar">
-                        <span class="username d-none d-md-block">Admin User</span>
+                        <div class="avatar bg-primary text-white d-flex align-items-center justify-content-center" style="width: 35px; height: 35px; border-radius: 50%;">
+                            {{ current_user.username[0].upper() }}
+                        </div>
+                        <div class="ms-2 d-none d-md-block">
+                            <div class="username fw-bold">{{ current_user.username }}</div>
+                            <div class="small text-muted">{{ current_user.role|capitalize }}</div>
+                        </div>
                     </div>
+                    {% endif %}
                 </div>
             </header>
 

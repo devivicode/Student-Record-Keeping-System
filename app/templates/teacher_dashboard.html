@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Teacher Portal - CollegeHub{% endblock %}
+{% block page_title %}Professor Dashboard{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <!-- Quick Stats for Teachers -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm bg-primary text-white" style="border-radius: 20px;">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between mb-3">
+                        <i class="fas fa-chalkboard-teacher fa-2x opacity-50"></i>
+                        <span class="badge bg-white bg-opacity-25 py-2 px-3 fw-normal">Today</span>
+                    </div>
+                    <h3 class="fw-bold mb-1" id="totalMyStudents">0</h3>
+                    <p class="mb-0 opacity-75">Students in your Courses</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm" style="border-radius: 20px;">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between mb-3">
+                        <i class="fas fa-check-circle fa-2x text-success opacity-50"></i>
+                        <span class="badge bg-light text-success py-2 px-3">Pending</span>
+                    </div>
+                    <h3 class="fw-bold mb-1" id="pendingAttendance">--</h3>
+                    <p class="mb-0 text-muted">Attendance Sessions Today</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm" style="border-radius: 20px;">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between mb-3">
+                        <i class="fas fa-file-invoice fa-2x text-purple opacity-50"></i>
+                        <span class="badge bg-light text-purple py-2 px-3">New</span>
+                    </div>
+                    <h3 class="fw-bold mb-1">Grading</h3>
+                    <p class="mb-0 text-muted">Upload Midterm results</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- My Courses / Assigned Classes -->
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm" style="border-radius: 20px;">
+                <div class="card-header bg-transparent border-0 pt-4 px-4">
+                    <h5 class="fw-bold mb-0">Assigned College Courses</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="list-group list-group-flush gap-3">
+                        <div class="list-group-item bg-light border-0 p-4 d-flex justify-content-between align-items-center" style="border-radius: 15px;">
+                            <div>
+                                <h6 class="fw-bold mb-1">CS401: Operating Systems</h6>
+                                <div class="small text-muted">B.Tech - Semester 4 | Dept: CSE</div>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <a href="/attendance" class="btn btn-primary btn-sm px-3 rounded-pill">Attendance</a>
+                                <a href="/marks" class="btn btn-outline-primary btn-sm px-3 rounded-pill">Grades</a>
+                            </div>
+                        </div>
+                        <div class="list-group-item bg-light border-0 p-4 d-flex justify-content-between align-items-center" style="border-radius: 15px;">
+                            <div>
+                                <h6 class="fw-bold mb-1">CS405: Database Management Logs</h6>
+                                <div class="small text-muted">B.Tech - Semester 4 | Dept: CSE</div>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <a href="/attendance" class="btn btn-primary btn-sm px-3 rounded-pill">Attendance</a>
+                                <a href="/marks" class="btn btn-outline-primary btn-sm px-3 rounded-pill">Grades</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm" style="border-radius: 20px;">
+                <div class="card-header bg-transparent border-0 pt-4 px-4 d-flex justify-content-between">
+                    <h5 class="fw-bold mb-0">Recent Entries</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="timeline-simple">
+                        <div class="d-flex gap-3 mb-4">
+                            <div class="text-primary mt-1"><i class="fas fa-circle small"></i></div>
+                            <div>
+                                <div class="fw-bold">Marked Attendance</div>
+                                <div class="small text-muted">Course: Networking | 24 students | 10:00 AM</div>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-3 mb-4">
+                            <div class="text-success mt-1"><i class="fas fa-circle small"></i></div>
+                            <div>
+                                <div class="fw-bold">Uploaded Quiz 1 Marks</div>
+                                <div class="small text-muted">B.Tech CS - Sem 2 | 45 records</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-grid mt-2">
+                        <button class="btn btn-light border py-2" style="border-radius: 12px;">View Activity Log</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', async function() {
+    // Teacher dashboards often pre-load their class summary
+    try {
+        const res = await fetch('/api/students').then(r => r.json());
+        const students = res.data || [];
+        document.getElementById('totalMyStudents').textContent = students.length;
+        document.getElementById('pendingAttendance').textContent = "2 Classes";
+    } catch (e) {
+        console.error("Teacher portal error", e);
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Login - CollegeHub{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-center" style="min-height: 80vh;">
+    <div class="card glass shadow-lg border-0" style="width: 100%; max-width: 400px; border-radius: 20px;">
+        <div class="card-body p-5">
+            <div class="text-center mb-4">
+                <div class="avatar-circle-lg bg-primary text-white mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 70px; height: 70px; border-radius: 15px;">
+                    <i class="fas fa-university fa-2x"></i>
+                </div>
+                <h3 class="fw-bold">Welcome Back</h3>
+                <p class="text-muted">Sign in to your college account</p>
+            </div>
+            
+            <form method="POST" action="{{ url_for('main.login') }}">
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">USERNAME</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-0"><i class="fas fa-user text-muted"></i></span>
+                        <input type="text" name="username" class="form-control bg-light border-0" placeholder="admin / student1" required autofocus>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="form-label text-muted small fw-bold">PASSWORD</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-0"><i class="fas fa-lock text-muted"></i></span>
+                        <input type="password" name="password" class="form-control bg-light border-0" placeholder="••••••••" required>
+                    </div>
+                </div>
+                
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-primary py-3 fw-bold" style="border-radius: 12px;">
+                        Sign In <i class="fas fa-arrow-right ms-2"></i>
+                    </button>
+                </div>
+            </form>
+            
+            <div class="text-center mt-4">
+                <p class="text-muted small">Forgot password? Contact administration</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .glass {
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+    }
+    body {
+        background: radial-gradient(circle at top right, #eef2ff 0%, #f9fafb 100%);
+    }
+</style>
+{% endblock %}

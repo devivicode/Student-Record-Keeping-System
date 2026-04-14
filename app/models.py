@@ -7,24 +7,52 @@ from datetime import datetime
 from app import db
 
 
+from flask_login import UserMixin
+from werkzeug.security import generate_password_hash, check_password_hash
+from app import db
+
+
+class User(UserMixin, db.Model):
+    """System User for authentication"""
+    __tablename__ = 'users'
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(64), unique=True, nullable=False)
+    password_hash = db.Column(db.String(128))
+    role = db.Column(db.String(20), default='student')  # admin, teacher, student
+    reference_id = db.Column(db.Integer)  # Links to Student.student_id or Teacher.teacher_id
+
+    def set_password(self, password):
+        self.password_hash = generate_password_hash(password)
+
+    def check_password(self, password):
+        return check_password_hash(self.password_hash, password)
+
+
+class Department(db.Model):
+    """College Departments"""
+    __tablename__ = 'departments'
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), unique=True, nullable=False)
+    code = db.Column(db.String(10), unique=True, nullable=False)
+    
+    students = db.relationship('Student', backref='department', lazy=True)
+    subjects = db.relationship('Subject', backref='department', lazy=True)
+
+
+class Subject(db.Model):
+    """Academic Subjects/Courses"""
+    __tablename__ = 'subjects'
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    code = db.Column(db.String(20), unique=True, nullable=False)
+    credits = db.Column(db.Integer, default=3)
+    department_id = db.Column(db.Integer, db.ForeignKey('departments.id'))
+
+
 class Student(db.Model):
     """
     STUDENT Entity
     Represents a student in the system
-    
-    Attributes:
-        student_id (int): Primary key
-        first_name (str): Student's first name
-        last_name (str): Student's last name
-        date_of_birth (datetime): Student's date of birth
-        contact_email (str): Student's email address (unique)
-        enrollment_date (datetime): Date of enrollment
-        created_at (datetime): Timestamp of record creation
-        updated_at (datetime): Timestamp of last update
-        
-    Relationships:
-        attendances: One-to-Many with Attendance
-        academic_records: One-to-Many with AcademicRecord
     """
     
     __tablename__ = 'students'
@@ -35,6 +63,11 @@ class Student(db.Model):
     date_of_birth = db.Column(db.Date, nullable=False)
     contact_email = db.Column(db.String(120), unique=True, nullable=False, index=True)
     enrollment_date = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    
+    # College Specifics
+    department_id = db.Column(db.Integer, db.ForeignKey('departments.id'))
+    current_semester = db.Column(db.Integer, default=1)
+    
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
     

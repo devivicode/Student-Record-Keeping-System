@@ -1,25 +1,75 @@
-"""
-Consolidated Routes and API Endpoints
-Handles both REST API endpoints and UI template rendering.
-"""
-
 from datetime import datetime, date
-from flask import Blueprint, request, jsonify, render_template
+from flask import Blueprint, request, jsonify, render_template, redirect, url_for, flash
+from flask_login import login_user, logout_user, current_user, login_required
 from app import db
-from app.models import Student, Attendance, AcademicRecord
+from app.models import Student, Attendance, AcademicRecord, User, Department, Subject
 
 # Create Blueprints
 api_bp = Blueprint('api', __name__, url_prefix='/api')
 main_bp = Blueprint('main', __name__)
 
 # ============================================================================
+# AUTHENTICATION ROUTES
+# ============================================================================
+
+@main_bp.route('/login', methods=['GET', 'POST'])
+def login():
+    if current_user.is_authenticated:
+        return redirect(url_for('main.index'))
+    
+    if request.method == 'POST':
+        username = request.form.get('username')
+        password = request.form.get('password')
+        user = User.query.filter_by(username=username).first()
+        
+        if user and user.check_password(password):
+            login_user(user)
+            next_page = request.args.get('next')
+            return redirect(next_page) if next_page else redirect(url_for('main.index'))
+        else:
+            flash('Login Unsuccessful. Please check username and password', 'danger')
+            
+    return render_template('login.html')
+
+@main_bp.route('/logout')
+def logout():
+    logout_user()
+    return redirect(url_for('main.login'))
+
+# ============================================================================
 # UI / MAIN ROUTES
 # ============================================================================
 
 @main_bp.route('/')
-@main_bp.route('/dashboard')
+@login_required
 def index():
+    if current_user.role == 'admin':
+        return redirect(url_for('main.dashboard'))
+    elif current_user.role == 'teacher':
+        return redirect(url_for('main.teacher_dashboard'))
+    else:
+        return redirect(url_for('main.student_dashboard'))
+
+@main_bp.route('/dashboard')
+@login_required
+def dashboard():
+    if current_user.role != 'admin':
+        return redirect(url_for('main.index'))
     return render_template('index.html')
+
+@main_bp.route('/teacher/dashboard')
+@login_required
+def teacher_dashboard():
+    if current_user.role != 'teacher':
+        return redirect(url_for('main.index'))
+    return render_template('teacher_dashboard.html')
+
+@main_bp.route('/student/dashboard')
+@login_required
+def student_dashboard():
+    if current_user.role != 'student':
+        return redirect(url_for('main.index'))
+    return render_template('student_dashboard.html')
 
 @main_bp.route('/students')
 def students_page():
